@@ -13,19 +13,19 @@ export interface Config {
 }
 
 const KEY_PATTERN = /^sk_(test|live)_[A-Za-z0-9]{20,}$/;
-const DEFAULT_BASE_URL = 'https://api.oura.com';
+const DEFAULT_BASE_URL = 'https://api.ourapayment.com';
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const apiKey = (env.OURA_API_KEY ?? '').trim();
   if (!apiKey) {
     throw new Error(
-      'OURA_API_KEY is not set. Create a key in the Oura dashboard (Developers → API keys) and export it. Use an sk_test_ key for development.'
+      'OURA_API_KEY is not set. Create a key in the OuraPayment dashboard (Developers → API keys) and export it. Use an sk_test_ key for development.'
     );
   }
   const match = apiKey.match(KEY_PATTERN);
   if (!match) {
     // Do not include the presented value in the error — it may be a secret for another service.
-    throw new Error('OURA_API_KEY is not a valid Oura secret key (expected sk_test_… or sk_live_…).');
+    throw new Error('OURA_API_KEY is not a valid OuraPayment secret key (expected sk_test_… or sk_live_…).');
   }
 
   const baseUrl = (env.OURA_API_URL ?? DEFAULT_BASE_URL).trim().replace(/\/+$/, '');

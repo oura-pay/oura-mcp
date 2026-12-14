@@ -5,12 +5,11 @@ import type { KeyMode } from './config.js';
 import { OuraApi, OuraApiError } from './http.js';
 import { GUIDE_PLATFORMS, getGuide } from './guides.js';
 
-const METHODS = ['esewa', 'khalti', 'ime', 'connectips', 'fonepay'] as const;
+const METHODS = ['esewa', 'khalti', 'fonepay'] as const;
 const STATUSES = ['created', 'pending', 'processing', 'succeeded', 'failed', 'expired', 'cancelled'] as const;
 
 // IDs are interpolated into URL paths — restrict to safe charset (no / ? # etc).
 const paymentId = z.string().regex(/^pay_[A-Za-z0-9_-]{1,64}$/, 'expected a pay_… id');
-const payoutId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'invalid payout id');
 
 function ok(data: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
@@ -19,7 +18,7 @@ function ok(data: unknown) {
 function fail(e: unknown) {
   const text =
     e instanceof OuraApiError
-      ? `Oura API error (HTTP ${e.status}, ${e.code}): ${e.message}`
+      ? `OuraPayment API error (HTTP ${e.status}, ${e.code}): ${e.message}${e.requestId ? ` [request id ${e.requestId}]` : ''}`
       : e instanceof Error
         ? e.message
         : 'Unknown error';
@@ -96,42 +95,6 @@ export function registerTools(server: McpServer, api: OuraApi, mode: KeyMode) {
   );
 
   server.registerTool(
-    'get_balance',
-    {
-      title: 'Get balance',
-      description: `Merchant balance (available, pending — integer paisa, NPR). Reads ${mode}-mode data.`,
-      inputSchema: {},
-      annotations: readOnly,
-    },
-    () => run(() => api.request('GET', '/v1/merchants/me/balance'))
-  );
-
-  server.registerTool(
-    'list_payouts',
-    {
-      title: 'List payouts',
-      description: `Settlement (payout) history. Reads ${mode}-mode data.`,
-      inputSchema: {
-        limit: z.number().int().min(1).max(100).optional(),
-        offset: z.number().int().min(0).optional(),
-      },
-      annotations: readOnly,
-    },
-    (args) => run(() => api.request('GET', '/v1/merchants/me/payouts', { query: { ...args } }))
-  );
-
-  server.registerTool(
-    'get_payout',
-    {
-      title: 'Get payout',
-      description: 'Payout detail including the payments it settled.',
-      inputSchema: { payout_id: payoutId },
-      annotations: readOnly,
-    },
-    (args) => run(() => api.request('GET', `/v1/merchants/me/payouts/${encodeURIComponent(args.payout_id)}`))
-  );
-
-  server.registerTool(
     'get_merchant_profile',
     {
       title: 'Get merchant profile',
@@ -146,7 +109,7 @@ export function registerTools(server: McpServer, api: OuraApi, mode: KeyMode) {
     'list_payment_methods',
     {
       title: 'List payment methods',
-      description: `Which payment methods (eSewa, Khalti, IME Pay, ConnectIPS, FonePay) are enabled for ${mode} mode.`,
+      description: `Which payment methods (eSewa, Khalti, Fonepay) are enabled for ${mode} mode.`,
       inputSchema: {},
       annotations: readOnly,
     },
@@ -188,11 +151,11 @@ export function registerTools(server: McpServer, api: OuraApi, mode: KeyMode) {
     {
       title: 'Get integration guide',
       description:
-        'Official, security-reviewed guide for adding Oura checkout to an app (install, create payment, redirect, verify webhooks). Use this before writing any Oura integration code — do not improvise the API.',
+        'Official guide for adding OuraPayment checkout to an app (install, create payment, redirect, verify the webhook and the return URL). Use this before writing any OuraPayment integration code: do not improvise the API.',
       inputSchema: {
         platform: z
           .enum(GUIDE_PLATFORMS)
-          .describe('nextjs | node (Express) | react (SPA frontend) | python | other (REST contract + all SDKs)'),
+          .describe('nextjs | node (Express) | react (SPA frontend) | python | php | other (REST contract + all SDKs)'),
       },
       annotations: readOnly,
     },
