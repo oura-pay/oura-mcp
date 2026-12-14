@@ -1,30 +1,55 @@
 {
-  "name": "@oura/mcp",
+  "name": "@ourapayment/mcp",
   "version": "0.1.0",
-  "description": "Official Oura MCP server — scaffold integrations, create test payments, debug webhooks, and query merchant data with a scoped API key.",
+  "description": "MCP server for OuraPayment: integration guides, test payments, webhook debugging and read-only merchant data for AI coding agents.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "oura-mcp": "dist/index.js"
+    "ourapayment-mcp": "dist/index.js"
   },
   "main": "dist/index.js",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
-    "node": ">=18.17"
+    "node": ">=20"
   },
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ourapayment",
+    "payments",
+    "nepal",
+    "esewa",
+    "khalti",
+    "fonepay"
+  ],
+  "homepage": "https://docs.ourapayment.com/mcp/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oura-pay/oura-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/oura-pay/oura-mcp/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.0",
-    "zod": "^3.23.8"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.5.0",
-    "typescript": "^5.5.4"
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
   }
 }

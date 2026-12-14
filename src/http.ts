@@ -6,7 +6,8 @@ export class OuraApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: string,
-    message: string
+    message: string,
+    public readonly requestId?: string
   ) {
     super(message);
     this.name = 'OuraApiError';
@@ -35,7 +36,7 @@ export class OuraApi {
         method,
         headers: {
           Authorization: `Bearer ${this.config.apiKey}`,
-          'User-Agent': 'oura-mcp/0.1.0',
+          'User-Agent': 'ourapayment-mcp/0.1.0',
           ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
           ...(opts.idempotencyKey ? { 'Idempotency-Key': opts.idempotencyKey } : {}),
         },
@@ -47,7 +48,7 @@ export class OuraApi {
       // Normalize network failures without leaking request internals (the
       // Authorization header must never surface in tool output).
       const reason = e instanceof Error && e.name === 'AbortError' ? 'timed out' : 'failed';
-      throw new OuraApiError(0, 'NETWORK_ERROR', `Request to Oura API ${reason} (${method} ${path}).`);
+      throw new OuraApiError(0, 'NETWORK_ERROR', `Request to the OuraPayment API ${reason} (${method} ${path}).`);
     } finally {
       clearTimeout(timer);
     }
@@ -67,7 +68,8 @@ export class OuraApi {
       throw new OuraApiError(
         res.status,
         err?.code ?? 'UNKNOWN',
-        err?.message ?? `Oura API returned HTTP ${res.status}.`
+        err?.message ?? `OuraPayment API returned HTTP ${res.status}.`,
+        res.headers.get('x-request-id') ?? undefined
       );
     }
 
